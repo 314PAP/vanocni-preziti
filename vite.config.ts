@@ -5,26 +5,32 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  let outDir = 'dist';
   return {
     base: './',
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into the active build output (dist/ or docs/) so
+      // relative URLs like "./src/assets/images/..." resolve on GitHub Pages too.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
+        configResolved(config) {
+          outDir = config.build.outDir || 'dist';
+        },
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
+          const targetDir = path.resolve(__dirname, outDir);
           const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          const targetAssets = path.resolve(targetDir, 'src/assets');
+          if (fs.existsSync(targetDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, targetAssets, {recursive: true, force: true});
+          }
+          if (path.basename(targetDir) === 'docs') {
+            fs.writeFileSync(path.join(targetDir, '.nojekyll'), '');
           }
         },
       },
