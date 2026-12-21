@@ -426,7 +426,7 @@ export const GAME_LEVELS: LevelDefinition[] = [
         x: 645,
         y: 195,
         radius: 24,
-        label: 'Automechanik Mirek (Na návštěvě u krbu)',
+        label: 'Soused pan Novák (Na návštěvě u krbu)',
         customData: {
           role: 'novak',
           name: 'Soused Novák',

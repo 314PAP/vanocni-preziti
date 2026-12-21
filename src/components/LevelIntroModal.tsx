@@ -15,11 +15,11 @@ export const LevelIntroModal: React.FC<LevelIntroModalProps> = ({ level, onStart
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 select-none">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 select-none">
+      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in-95 duration-200">
         {/* Header with image preview if available */}
         {level.flavorImage && (
-          <div className="relative h-44 w-full overflow-hidden bg-slate-950">
+          <div className="relative h-36 sm:h-44 w-full overflow-hidden bg-slate-950 shrink-0">
             <img
               src={level.flavorImage}
               alt={level.title}

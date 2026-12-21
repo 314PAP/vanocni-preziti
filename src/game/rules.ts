@@ -34,6 +34,57 @@ export function getCompassDirection(from: Position, to: Position): string {
   return [dirY, dirX].filter(Boolean).join(' ').trim() || 'tady blízko';
 }
 
+export interface StickVectorResult {
+  move: { dx: number; dy: number } | null;
+  knobX: number;
+  knobY: number;
+}
+
+export function computeStickVector(
+  dx: number,
+  dy: number,
+  maxRadius: number,
+  deadzonePx: number = 8
+): StickVectorResult {
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  if (dist <= deadzonePx || maxRadius <= 0) {
+    return { move: null, knobX: 0, knobY: 0 };
+  }
+  const nx = dx / dist;
+  const ny = dy / dist;
+  const clamped = Math.min(dist, maxRadius);
+  return {
+    move: { dx: nx, dy: ny },
+    knobX: nx * clamped,
+    knobY: ny * clamped,
+  };
+}
+
+export interface ClampedCanvasBox {
+  left: number;
+  top: number;
+  pointerX: number;
+}
+
+export function clampCanvasBox(
+  centerX: number,
+  topY: number,
+  boxW: number,
+  boxH: number,
+  canvasW: number,
+  canvasH: number,
+  margin: number = 8
+): ClampedCanvasBox {
+  const maxLeft = Math.max(margin, canvasW - margin - boxW);
+  const left = Math.max(margin, Math.min(maxLeft, centerX - boxW / 2));
+  const maxTop = Math.max(margin, canvasH - margin - boxH);
+  const top = Math.max(margin, Math.min(maxTop, topY));
+  const pointerMin = left + Math.min(12, boxW / 2);
+  const pointerMax = left + boxW - Math.min(12, boxW / 2);
+  const pointerX = Math.max(pointerMin, Math.min(pointerMax, centerX));
+  return { left, top, pointerX };
+}
+
 export function checkLevelComplete(level: LevelDefinition, currentCount: number, inventory: PlayerInventory): boolean {
   switch (level.id) {
     case 1:

@@ -26,9 +26,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col items-center justify-between bg-slate-950 text-slate-100 overflow-x-hidden selection:bg-rose-500 selection:text-white">
+    <div className="relative min-h-screen w-full flex flex-col items-center justify-between bg-slate-950 text-slate-100 overflow-x-clip selection:bg-rose-500 selection:text-white">
       {/* Background Hero Image with atmospheric vignette */}
-      <div className="absolute inset-0 z-0">
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <img
           src="./src/assets/images/christmas_city_title_1797853277096.jpg"
           alt="Vánoční město"
@@ -38,7 +38,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </div>
 
       {/* Top Bar with DEV:PIPAP Signature and Sound Toggle */}
-      <header className="relative z-10 w-full max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+      <header className="relative z-10 w-full max-w-5xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4">
         {/* Animated Signature DEV:PIPAP linking to Facebook */}
         <a
           href="https://www.facebook.com/pipap.tvorba?locale=cs_CZ"
@@ -46,13 +46,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           rel="noopener noreferrer"
           title="Navštívit DEV:PIPAP na Facebooku"
           onClick={() => sounds.playBottlePickup()}
-          className="relative group cursor-pointer inline-block focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-xl"
+          className="relative group cursor-pointer inline-block shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-xl"
         >
           <div className="absolute -inset-1 rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-emerald-500 opacity-75 blur-sm group-hover:opacity-100 group-hover:blur-md transition duration-500 animate-pulse" />
-          <div className="relative px-4 py-2 bg-slate-900/90 ring-1 ring-white/20 rounded-lg flex items-center gap-2.5 shadow-xl">
-            <Sparkles className="w-4 h-4 text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
-            <span className="font-mono text-xs uppercase tracking-widest text-slate-400">Created by</span>
-            <span className="font-black text-sm tracking-wider bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 bg-clip-text text-transparent font-mono drop-shadow-[0_2px_10px_rgba(251,191,36,0.5)]">
+          <div className="relative px-2.5 sm:px-4 py-1.5 sm:py-2 bg-slate-900/90 ring-1 ring-white/20 rounded-lg flex items-center gap-1.5 sm:gap-2.5 shadow-xl whitespace-nowrap">
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 animate-spin shrink-0" style={{ animationDuration: '6s' }} />
+            <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-slate-400 whitespace-nowrap">Created by</span>
+            <span className="font-black text-xs sm:text-sm tracking-wider bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 bg-clip-text text-transparent font-mono drop-shadow-[0_2px_10px_rgba(251,191,36,0.5)] whitespace-nowrap">
               DEV:PIPAP
             </span>
           </div>
@@ -188,8 +188,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
       {/* Level Select Modal */}
       {showLevelSelect && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col p-4 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <Trophy className="w-5 h-5 text-amber-400" />
@@ -240,8 +240,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
       {/* Help / Rules Modal */}
       {showHelp && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col p-4 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <HelpCircle className="w-5 h-5 text-sky-400" />

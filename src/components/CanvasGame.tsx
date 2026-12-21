@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { InteractiveEntity, LevelDefinition, PlayerInventory, Position } from '../types/game';
-import { calculateDistance, isEntityInteractable, isEntityNearDog, calculateBottleReward, getCompassDirection } from '../game/rules';
+import { calculateDistance, isEntityInteractable, isEntityNearDog, calculateBottleReward, getCompassDirection, clampCanvasBox } from '../game/rules';
 import { sounds } from '../services/soundEffects';
 
 interface CanvasGameProps {
@@ -11,6 +11,7 @@ interface CanvasGameProps {
   onLevelSuccess: () => void;
   onAddLog: (msg: string) => void;
   onDogBark: () => void;
+  onNearestChange?: (hasTarget: boolean) => void;
   virtualMove: { dx: number; dy: number } | null;
   actionTriggered: boolean;
   onActionConsumed: () => void;
@@ -55,6 +56,7 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
   onLevelSuccess,
   onAddLog,
   onDogBark,
+  onNearestChange,
   virtualMove,
   actionTriggered,
   onActionConsumed,
@@ -88,6 +90,11 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
 
   const keysPressed = useRef<Set<string>>(new Set());
   const touchDestination = useRef<Position | null>(null);
+  const autoInteractEntityIdRef = useRef<string | null>(null);
+  const activeCanvasPointerIdRef = useRef<number | null>(null);
+  const hasDraggedCanvasRef = useRef<boolean>(false);
+  const pointerDownCanvasPosRef = useRef<Position | null>(null);
+  const lastNearestFlagRef = useRef<boolean>(false);
   const [nearestEntity, setNearestEntity] = useState<InteractiveEntity | null>(null);
 
   // Keep live refs for 60fps loop & event handlers to prevent stale closures
@@ -137,6 +144,10 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
     barkWavesRef.current = [];
     sniffHighlightRef.current = null;
     touchDestination.current = null;
+    autoInteractEntityIdRef.current = null;
+    activeCanvasPointerIdRef.current = null;
+    lastNearestFlagRef.current = false;
+    onNearestChange?.(false);
     localFlagsRef.current = {
       hasShovel: false,
       hasShedKey: false,
@@ -887,27 +898,80 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
   };
   interactActionRef.current = handleInteractAction;
 
-  // Canvas click to move/interact
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const getCanvasCoords = (clientX: number, clientY: number): Position | null => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
-    const clickX = ((e.clientX - rect.left) / rect.width) * canvas.width;
-    const clickY = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    return {
+      x: ((clientX - rect.left) / rect.width) * canvas.width,
+      y: ((clientY - rect.top) / rect.height) * canvas.height,
+    };
+  };
 
-    // Check if clicked directly on an entity
+  // Canvas pointer down/move/up for smooth mobile tap-to-interact AND drag-to-steer
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const pos = getCanvasCoords(e.clientX, e.clientY);
+    if (!pos) return;
+    activeCanvasPointerIdRef.current = e.pointerId;
+    pointerDownCanvasPosRef.current = pos;
+    hasDraggedCanvasRef.current = false;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events
+    }
+
+    const tapTolerance = e.pointerType === 'touch' ? 24 : 15;
     const clickedEntity = entitiesRef.current.find(
-      (ent) => !ent.collected && calculateDistance({ x: clickX, y: clickY }, { x: ent.x, y: ent.y }) <= ent.radius + 15
+      (ent) => !ent.collected && calculateDistance(pos, { x: ent.x, y: ent.y }) <= ent.radius + tapTolerance
     );
 
     if (clickedEntity) {
-      touchDestination.current = { x: clickedEntity.x, y: clickedEntity.y };
-      // If already in range, interact immediately!
       if (isEntityInteractable(playerRef.current, clickedEntity)) {
+        touchDestination.current = null;
+        autoInteractEntityIdRef.current = null;
         handleInteractAction();
+      } else {
+        touchDestination.current = { x: clickedEntity.x, y: clickedEntity.y };
+        autoInteractEntityIdRef.current = clickedEntity.id;
       }
     } else {
-      touchDestination.current = { x: clickX, y: clickY };
+      autoInteractEntityIdRef.current = null;
+      touchDestination.current = pos;
+    }
+  };
+
+  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (activeCanvasPointerIdRef.current !== e.pointerId) return;
+    const pos = getCanvasCoords(e.clientX, e.clientY);
+    if (!pos) return;
+    if (
+      pointerDownCanvasPosRef.current &&
+      calculateDistance(pointerDownCanvasPosRef.current, pos) > 12
+    ) {
+      hasDraggedCanvasRef.current = true;
+      autoInteractEntityIdRef.current = null;
+    }
+    if (hasDraggedCanvasRef.current) {
+      touchDestination.current = pos;
+    }
+  };
+
+  const handleCanvasPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (activeCanvasPointerIdRef.current !== e.pointerId) return;
+    activeCanvasPointerIdRef.current = null;
+    if (hasDraggedCanvasRef.current) {
+      touchDestination.current = null;
+    }
+    hasDraggedCanvasRef.current = false;
+    pointerDownCanvasPosRef.current = null;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore
     }
   };
 
@@ -1055,11 +1119,30 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
         }
       }
 
+      // Auto-interact when arriving at a tapped entity
+      if (autoInteractEntityIdRef.current) {
+        const targetEnt = entitiesRef.current.find(
+          (e) => e.id === autoInteractEntityIdRef.current && !e.collected
+        );
+        if (!targetEnt) {
+          autoInteractEntityIdRef.current = null;
+        } else if (isEntityInteractable(playerRef.current, targetEnt)) {
+          autoInteractEntityIdRef.current = null;
+          touchDestination.current = null;
+          interactActionRef.current();
+        }
+      }
+
       // Update nearest entity check (prioritize actionable targets over completed persistent NPCs)
       const candidates = entitiesRef.current.filter(
         (e) => !e.collected && isEntityInteractable(playerRef.current, e)
       );
-      if (candidates.length > 0) {
+      const hasNearest = candidates.length > 0;
+      if (hasNearest !== lastNearestFlagRef.current) {
+        lastNearestFlagRef.current = hasNearest;
+        onNearestChange?.(hasNearest);
+      }
+      if (hasNearest) {
         candidates.sort((a, b) => {
           const aDone = isPersistentNpcExhausted(a) ? 1 : 0;
           const bDone = isPersistentNpcExhausted(b) ? 1 : 0;
@@ -1146,16 +1229,29 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
         ctx.globalAlpha = 1;
       });
 
-      // Render Floating Text announcements (+3 Kč, Haf!, etc.)
+      // Render Floating Text announcements (+3 Kč, Haf!, Kajda speech, etc.) clamped inside canvas bounds
       floatingTextsRef.current.forEach((ft) => {
         ctx.save();
         ctx.globalAlpha = Math.max(0, ft.alpha);
-        ctx.font = 'bold 15px system-ui, sans-serif';
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        const textW = ctx.measureText(ft.text).width;
+        const boxW = Math.min(textW + 20, canvas.width - 16);
+        const boxH = 26;
+        const clamped = clampCanvasBox(ft.x, ft.y - 18, boxW, boxH, canvas.width, canvas.height, 8);
+        const centerX = clamped.left + boxW / 2;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(clamped.left, clamped.top, boxW, boxH, 7);
+        ctx.fill();
+        ctx.stroke();
+
         ctx.fillStyle = ft.color;
         ctx.textAlign = 'center';
-        ctx.shadowColor = 'rgba(0,0,0,0.8)';
-        ctx.shadowBlur = 4;
-        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ft.text, centerX, clamped.top + boxH / 2, boxW - 12);
         ctx.restore();
       });
 
@@ -2309,12 +2405,15 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
 
         ctx.restore();
 
-        // Permanent crisp mini nameplate under NPC
+        // Permanent crisp mini nameplate under NPC (clamped inside canvas bounds)
         ctx.font = 'bold 10px system-ui, sans-serif';
         const nmW = ctx.measureText(npcName).width + 12;
+        const nmClamped = clampCanvasBox(entity.x, entity.y + 23, nmW, 15, 720, 480, 6);
+        const nmRelX = nmClamped.left - entity.x;
+        const nmRelY = nmClamped.top - entity.y;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
         ctx.beginPath();
-        ctx.roundRect(-nmW / 2, 23, nmW, 15, 4);
+        ctx.roundRect(nmRelX, nmRelY, nmW, 15, 4);
         ctx.fill();
         ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
         ctx.lineWidth = 1;
@@ -2322,7 +2421,7 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
         ctx.fillStyle = '#fef08a';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(npcName, 0, 30.5);
+        ctx.fillText(npcName, nmRelX + nmW / 2, nmRelY + 7.5);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         break;
@@ -2631,15 +2730,17 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
         ctx.fillText('⭐', -10, 8);
     }
 
-    // Dynamic, perfectly styled and measured label pill
+    // Dynamic, clamped label pill so edge NPCs like Kajda never clip outside canvas
     if (isClose) {
       const fullLabel = entity.label;
       ctx.font = 'bold 13px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       const textMetrics = ctx.measureText(fullLabel);
-      const boxW = Math.max(textMetrics.width + 28, 80);
+      const boxW = Math.min(Math.max(textMetrics.width + 28, 80), 704);
       const boxH = 28;
-      const boxX = -boxW / 2;
-      const boxY = -entity.radius - 42;
+      const clamped = clampCanvasBox(entity.x, entity.y - entity.radius - 42, boxW, boxH, 720, 480, 8);
+      const boxX = clamped.left - entity.x;
+      const boxY = clamped.top - entity.y;
+      const pointerRelX = clamped.pointerX - entity.x;
 
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
@@ -2653,9 +2754,9 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
       ctx.beginPath();
       ctx.roundRect(boxX, boxY, boxW, boxH, 8);
       // Small pointer notch pointing down towards the entity
-      ctx.moveTo(-6, boxY + boxH);
-      ctx.lineTo(0, boxY + boxH + 6);
-      ctx.lineTo(6, boxY + boxH);
+      ctx.moveTo(pointerRelX - 6, boxY + boxH);
+      ctx.lineTo(pointerRelX, boxY + boxH + 6);
+      ctx.lineTo(pointerRelX + 6, boxY + boxH);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
@@ -2665,7 +2766,7 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
       ctx.font = 'bold 13px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(fullLabel, 0, boxY + boxH / 2);
+      ctx.fillText(fullLabel, boxX + boxW / 2, boxY + boxH / 2, boxW - 18);
     }
 
     ctx.restore();
@@ -2924,14 +3025,15 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
     ctx.restore();
   };
 
-  // Helper: Draw comic speech bubble
+  // Helper: Draw comic speech bubble (clamped inside canvas bounds)
   const renderSpeechBubble = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number) => {
     ctx.save();
     ctx.font = 'bold 12px system-ui, sans-serif';
     const textWidth = ctx.measureText(text).width;
     const padding = 10;
-    const boxW = textWidth + padding * 2;
+    const boxW = Math.min(textWidth + padding * 2, 704);
     const boxH = 26;
+    const clamped = clampCanvasBox(x, y - boxH, boxW, boxH, 720, 480, 8);
 
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#0f172a';
@@ -2939,42 +3041,52 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
 
     // Rounded box
     ctx.beginPath();
-    ctx.roundRect(x - boxW / 2, y - boxH, boxW, boxH, 6);
+    ctx.roundRect(clamped.left, clamped.top, boxW, boxH, 6);
     ctx.fill();
     ctx.stroke();
 
     // Little pointer tail to dog
     ctx.beginPath();
-    ctx.moveTo(x - 4, y);
-    ctx.lineTo(x, y + 6);
-    ctx.lineTo(x + 4, y);
+    ctx.moveTo(clamped.pointerX - 4, clamped.top + boxH);
+    ctx.lineTo(clamped.pointerX, clamped.top + boxH + 6);
+    ctx.lineTo(clamped.pointerX + 4, clamped.top + boxH);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
 
     ctx.fillStyle = '#0f172a';
     ctx.textAlign = 'center';
-    ctx.fillText(text, x, y - 9);
+    ctx.fillText(text, clamped.left + boxW / 2, clamped.top + boxH - 9, boxW - 14);
     ctx.restore();
   };
 
   return (
-    <div ref={containerRef} className="relative w-fit max-w-full max-h-[58vh] mx-auto flex flex-col items-center justify-center select-none overflow-hidden bg-slate-900 rounded-xl shadow-2xl border border-slate-700/80">
+    <div ref={containerRef} className="relative w-fit max-w-full max-h-[54dvh] sm:max-h-[58vh] mx-auto flex flex-col items-center justify-center select-none overflow-hidden bg-slate-900 rounded-xl shadow-2xl border border-slate-700/80">
       <canvas
         ref={canvasRef}
         width={720}
         height={480}
-        onClick={handleCanvasClick}
-        className="w-auto max-w-full h-full max-h-[58vh] aspect-[3/2] object-contain cursor-pointer touch-none block"
+        onPointerDown={handleCanvasPointerDown}
+        onPointerMove={handleCanvasPointerMove}
+        onPointerUp={handleCanvasPointerUp}
+        onPointerCancel={handleCanvasPointerUp}
+        className="w-auto max-w-full h-full max-h-[54dvh] sm:max-h-[58vh] aspect-[3/2] object-contain cursor-pointer touch-none block"
       />
 
-      {/* Floating Action Badge when near interactive entity */}
+      {/* Floating Action Badge when near interactive entity (tappable on mobile too) */}
       {nearestEntity && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none animate-bounce">
-          <div className="bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-full shadow-lg border-2 border-white flex items-center gap-2 text-sm whitespace-nowrap">
-            <span className="bg-slate-950 text-white text-xs px-2 py-0.5 rounded font-mono">MEZERNÍK / KLEPNI</span>
-            <span>{nearestEntity.label}</span>
+        <button
+          type="button"
+          onClick={handleInteractAction}
+          className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 max-w-[92%] animate-bounce cursor-pointer touch-manipulation"
+        >
+          <div className="bg-amber-400 text-slate-950 font-bold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-lg border-2 border-white flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm max-w-full">
+            <span className="bg-slate-950 text-white text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded font-mono shrink-0">
+              <span className="sm:hidden">KLEPNI</span>
+              <span className="hidden sm:inline">MEZERNÍK / KLEPNI</span>
+            </span>
+            <span className="truncate">{nearestEntity.label}</span>
           </div>
-        </div>
+        </button>
       )}
     </div>
   );

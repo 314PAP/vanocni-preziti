@@ -9,6 +9,8 @@ import {
   checkLevelComplete,
   createInitialInventory,
   LEVEL_10_GIFTS,
+  computeStickVector,
+  clampCanvasBox,
 } from './rules';
 import { LevelDefinition, Position } from '../types/game';
 
@@ -136,4 +138,30 @@ test('LEVEL_10_GIFTS contains abundant diverse Christmas rewards', () => {
   assert.ok(dogGift && dogGift.name.includes('Maso') && dogGift.icon === '🥩');
   const pharmGift = LEVEL_10_GIFTS.find(g => g.id === 'gift_cannabis_drops');
   assert.ok(pharmGift && pharmGift.name.includes('Inhalaci'));
+});
+
+test('computeStickVector handles deadzone, clamping, and 360-degree normalization', () => {
+  const dead = computeStickVector(3, 4, 40, 8);
+  assert.equal(dead.move, null);
+  assert.equal(dead.knobX, 0);
+  assert.equal(dead.knobY, 0);
+
+  const diag = computeStickVector(60, 80, 40, 8);
+  assert.ok(diag.move);
+  assert.ok(Math.abs(diag.move.dx - 0.6) < 1e-6);
+  assert.ok(Math.abs(diag.move.dy - 0.8) < 1e-6);
+  assert.ok(Math.abs(diag.knobX - 24) < 1e-6);
+  assert.ok(Math.abs(diag.knobY - 32) < 1e-6);
+});
+
+test('clampCanvasBox prevents tooltips and speech bubbles from clipping canvas edges', () => {
+  const leftEdge = clampCanvasBox(50, 20, 260, 28, 720, 480, 8);
+  assert.equal(leftEdge.left, 8);
+  assert.equal(leftEdge.top, 20);
+  assert.equal(leftEdge.pointerX, 50);
+
+  const rightEdge = clampCanvasBox(680, -10, 200, 28, 720, 480, 8);
+  assert.equal(rightEdge.left, 512);
+  assert.equal(rightEdge.top, 8);
+  assert.equal(rightEdge.pointerX, 680);
 });

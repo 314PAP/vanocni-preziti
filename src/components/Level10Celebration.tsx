@@ -104,9 +104,9 @@ export const Level10Celebration: React.FC<Level10CelebrationProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center p-4 sm:p-6 overflow-x-hidden selection:bg-rose-500 selection:text-white">
+    <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center p-4 sm:p-6 overflow-x-clip selection:bg-rose-500 selection:text-white">
       {/* Background Ambience */}
-      <div className="absolute inset-0 z-0">
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <img
           src="./src/assets/images/christmas_gifts_finale_1797853278975.jpg"
           alt="Vánoční dárky"
@@ -195,8 +195,8 @@ export const Level10Celebration: React.FC<Level10CelebrationProps> = ({
 
         {/* Selected Gift Lore Modal Popup */}
         {selectedGift && (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-slate-900 border-2 border-amber-400/80 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+            <div className="bg-slate-900 border-2 border-amber-400/80 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-center shadow-2xl animate-in zoom-in-95 duration-200">
               <div className="text-6xl mb-3">{selectedGift.icon}</div>
               <div className="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold mb-1">
                 {selectedGift.category}
@@ -269,7 +269,7 @@ export const Level10Celebration: React.FC<Level10CelebrationProps> = ({
         </div>
 
         {/* Action Buttons Strip */}
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-6 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <button
             onClick={handleCopyShare}
             className="py-3 px-5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"

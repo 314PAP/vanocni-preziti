@@ -22,7 +22,7 @@ export default defineConfig(() => {
         },
         transformIndexHtml(html) {
           const cspTag =
-            '    <meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; font-src \'self\' data:; connect-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\';" />';
+            '    <meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; worker-src \'self\' blob:; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; font-src \'self\' data:; connect-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\';" />';
           return html.replace('<meta name="referrer"', `${cspTag}\n    <meta name="referrer"`);
         },
         closeBundle(error?: Error): void {

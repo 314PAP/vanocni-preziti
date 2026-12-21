@@ -22,8 +22,8 @@ export const LevelCompleteModal: React.FC<LevelCompleteModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 select-none">
-      <div className="bg-slate-900 border-2 border-emerald-500/60 rounded-2xl max-w-lg w-full p-6 shadow-2xl text-center animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 select-none">
+      <div className="bg-slate-900 border-2 border-emerald-500/60 rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl text-center animate-in fade-in zoom-in-95 duration-200">
         {/* Animated Trophy badge */}
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 mb-3 shadow-[0_0_20px_rgba(16,185,129,0.3)] animate-bounce">
           <Trophy className="w-8 h-8" />

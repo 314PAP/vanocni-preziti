@@ -34,6 +34,7 @@ export default function App() {
   const [activityLogs, setActivityLogs] = useState<string[]>([]);
   const [levelProgress, setLevelProgress] = useState<number>(0);
   const [levelAttemptKey, setLevelAttemptKey] = useState<number>(0);
+  const [hasInteractTarget, setHasInteractTarget] = useState<boolean>(false);
 
   // Current level definition
   const currentLevel = GAME_LEVELS.find((l) => l.id === currentLevelId) || GAME_LEVELS[0];
@@ -204,7 +205,7 @@ export default function App() {
   }, [gameState, handlePause, handleStartLevelPlaying, handleNextLevel]);
 
   return (
-    <div className="min-h-screen w-full bg-slate-950 text-slate-100 flex flex-col items-center justify-start overflow-x-hidden font-sans select-none">
+    <div className="min-h-screen w-full bg-slate-950 text-slate-100 flex flex-col items-center justify-start overflow-x-clip font-sans select-none">
       {/* Title State */}
       {gameState === 'title' && (
         <TitleScreen
@@ -225,7 +226,7 @@ export default function App() {
 
       {/* Active Game Playing State */}
       {(gameState === 'playing' || gameState === 'paused') && (
-        <div className="relative w-full flex-1 flex flex-col justify-between py-2 sm:py-3 px-2 sm:px-4 overflow-hidden">
+        <div className="relative w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-none sm:min-h-screen sm:flex-1 flex flex-col justify-between py-1.5 sm:py-3 px-2 sm:px-4 overflow-hidden">
           {/* Atmospheric Backdrop matching Title Screen visual richness */}
           <div className="pointer-events-none absolute inset-0 z-0">
             <img
@@ -236,7 +237,7 @@ export default function App() {
             <div className="absolute inset-0 bg-gradient-to-b from-slate-950/90 via-slate-950/75 to-slate-950/95" />
           </div>
 
-          <div className="relative z-10 w-full flex-1 flex flex-col justify-between max-w-5xl mx-auto">
+          <div className="relative z-10 w-full flex-1 min-h-0 flex flex-col justify-between max-w-5xl mx-auto">
           {/* Top HUD */}
           <GameHUD
             level={currentLevel}
@@ -261,6 +262,7 @@ export default function App() {
               onLevelSuccess={handleLevelSuccess}
               onAddLog={handleAddLog}
               onDogBark={handleDogBark}
+              onNearestChange={setHasInteractTarget}
               virtualMove={virtualMove}
               actionTriggered={actionTriggered}
               onActionConsumed={() => setActionTriggered(false)}
@@ -271,7 +273,7 @@ export default function App() {
 
           {/* Activity Log Bar */}
           {activityLogs.length > 0 && (
-            <div className="w-full max-w-md mx-auto px-4 py-1 bg-slate-900/90 backdrop-blur-md rounded-lg border border-amber-500/30 text-[11px] text-amber-300 font-mono text-center truncate shadow-md">
+            <div className="w-full max-w-full sm:max-w-md mx-auto px-3 sm:px-4 py-1 bg-slate-900/90 backdrop-blur-md rounded-lg border border-amber-500/30 text-[11px] text-amber-300 font-mono text-center truncate shadow-md">
               ℹ️ {activityLogs[0]}
             </div>
           )}
@@ -281,6 +283,7 @@ export default function App() {
             onMoveChange={setVirtualMove}
             onAction={() => setActionTriggered(true)}
             onDogBark={handleDogBark}
+            hasInteractTarget={hasInteractTarget}
           />
           </div>
         </div>

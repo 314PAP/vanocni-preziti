@@ -34,17 +34,21 @@ Zábavná česká vánoční 2D hra o 10 úrovních se špetkou logiky, spoustou
 - **P** nebo **Esc**: Pozastavení hry
 
 ### Na mobilu a tabletu
-- Dotykový D-pad ovladač vlevo dole (nebo klepnutí přímo na místo ve scéně)
-- Tlačítko **AKCE** pro interakci a sběr
+- Plynulý 360° dotykový ovladač vlevo dole (stačí klepnout nebo táhnout palcem), případně klepnutí/tažení prstem přímo po herní ploše (při klepnutí na předmět či postavu k nim hrdina dojde a sám provede akci)
+- Tlačítko **AKCE** (nebo klepnutí na žlutý štítek u objektu) pro interakci a sběr
 - Tlačítko **Haf!** pro čenichání Betynky
 
-## Lokální vývoj a build pro GitHub Pages
+## Automatické nasazení na GitHub Pages a lokální vývoj
+
+Repozitář obsahuje workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), které při každém `commit` a `push` do větve `main` aplikaci automaticky sestaví (`npm run build`) a nasadí na GitHub Pages.
+
+1. V repozitáři na GitHubu otevři **Settings → Pages → Build and deployment → Source** a vyber **GitHub Actions** (jednorázové nastavení).
+2. Při každém dalším `git commit` a `git push` do `main` se nová verze během chvíle sama nasadí na `https://314pap.github.io/vanocni-preziti/`.
 
 ```bash
 npm install
 npm run dev          # Lokální vývojový server na portu 3000
 npm run lint         # Kontrola TypeScript typů
-npm run build:pages  # Vygeneruje statický build do složky docs/ (včetně .nojekyll)
+npm run build        # Produkční statický build do dist/ (používá GitHub Actions)
+npm run build:pages  # Statický build do docs/ (včetně .nojekyll)
 ```
-
-Pro nasazení na GitHub Pages stačí v nastavení repozitáře zvolit **Deploy from a branch -> `main` / `/docs`**.
