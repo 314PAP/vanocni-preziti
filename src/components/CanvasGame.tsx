@@ -486,7 +486,7 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
           dogBubbleRef.current = { text: 'Super! Šup pro dobroty!', timer: 150 };
         } else {
           sounds.playClick();
-          addFloatingText('Jana: Nezapomeň na salát i klobásku!', target.x, target.y - 32, '#cbd5e1');
+          addFloatingText('Jana: Nezapomeň na salát i maso!', target.x, target.y - 32, '#cbd5e1');
         }
       } else if (target.id === 'npc_lukas') {
         const remainingFood = entitiesRef.current.filter((e) => e.type === 'food_item' && !e.collected).length;
@@ -729,8 +729,8 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
       progressCountRef.current += 1;
       onProgressChange(progressCountRef.current);
       onUpdateInventory({ hasCannabisPrescription: true });
-      addFloatingText('Léčebné konopí z Lékárny U Hradeb! 🌿 (3/3)', target.x, target.y - 25, '#4ade80');
-      onAddLog('Profi lékárnice Klára a Petra z Lékárny U Hradeb vydaly konopí na e-recept!');
+      addFloatingText('Konopí k inhalaci z Lékárny U Hradeb! 🌿 (3/3)', target.x, target.y - 25, '#4ade80');
+      onAddLog('Profi lékárnice Klára a Petra z Lékárny U Hradeb vydaly léčebné konopí k inhalaci na e-recept!');
       completeCurrentLevel(900);
     } else if (target.type === 'mechanic' && level.id === 5) {
       target.collected = true;
@@ -2494,22 +2494,35 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
           ctx.arc(4, 2, 2, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Festive sausage for Betynka on a white plate
+          // Juicy Christmas meat cut / steak for Betynka on a white plate
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.ellipse(0, 4, 15, 7, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 4, 17, 8, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = '#991b1b';
-          ctx.lineWidth = 6;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.arc(0, 3, 8, Math.PI * 0.9, Math.PI * 2.1);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
           ctx.stroke();
+          // Steak cut
+          ctx.fillStyle = '#b91c1c';
+          ctx.beginPath();
+          ctx.ellipse(-1, 2, 11, 6, -0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.ellipse(-2, 1, 8.5, 4.2, -0.15, 0, Math.PI * 2);
+          ctx.fill();
+          // Bone / marbling
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath();
+          ctx.arc(4, 2, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(254, 242, 242, 0.7)';
+          ctx.fillRect(-7, 0, 5, 1.5);
         }
         break;
       }
       case 'pharmacy_jar': {
-        // Amber apothecary jar with white medical cap and cannabis leaf emblem
+        // Amber apothecary jar for medical inhalation cannabis + inhaler mouthpiece accent
         ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
         ctx.beginPath();
         ctx.ellipse(0, 14, 14, 4, 0, 0, Math.PI * 2);
@@ -2523,12 +2536,19 @@ export const CanvasGame: React.FC<CanvasGameProps> = ({
         ctx.beginPath();
         ctx.roundRect(-9, -16, 18, 7, 2);
         ctx.fill();
+        // Medical inhaler tip badge
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.roundRect(-3, -21, 6, 5, 1.5);
+        ctx.fill();
         ctx.fillStyle = '#ecfdf5';
         ctx.fillRect(-9, -4, 18, 13);
         ctx.fillStyle = '#15803d';
-        ctx.font = 'bold 11px system-ui';
+        ctx.font = 'bold 10px system-ui';
         ctx.textAlign = 'center';
-        ctx.fillText('🌿', 0, 6);
+        ctx.fillText('🌿', 0, 4);
+        ctx.font = 'bold 5px system-ui';
+        ctx.fillText('INHAL.', 0, 9);
         ctx.textAlign = 'left';
         break;
       }

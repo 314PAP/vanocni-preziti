@@ -111,7 +111,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           VÁNOČNÍ <span className="bg-gradient-to-r from-rose-400 via-amber-300 to-emerald-400 bg-clip-text text-transparent">PŘEŽITÍ</span>
         </h1>
         <p className="text-lg sm:text-xl text-slate-300 max-w-2xl font-light mb-8">
-          Zachraňuj jezevčici Betynku, stav se za Janou a Lukášem na potravinové pomoci, vyzvedni dědovi konopí v Lékárně U Hradeb, uhas auto s Mirkem a ulov v Globusu whisky se speciální sklenicí pro Kajdu pod stromeček!
+          Zachraňuj jezevčici Betynku, stav se za Janou a Lukášem na potravinové pomoci, vyzvedni dědovi konopí k inhalaci v Lékárně U Hradeb, uhas auto s Mirkem a ulov v Globusu whisky se speciální sklenicí pro Kajdu pod stromeček!
         </p>
 
         {/* Mascot & Play Card */}
@@ -259,7 +259,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               <div>
                 <h3 className="font-bold text-amber-400 mb-1 text-sm">🎮 Jak se hra hraje:</h3>
                 <p>
-                  Procházíš 10 promyšlenými úrovněmi se špetkou logiky: najdi lopatu a zachraň Betynku, vezmi od pana Nováka klíč od kůlny, zajdi za Janou a Lukášem pro potravinovou pomoc, vyřiď e-recept u profi lékárnic v Lékárně U Hradeb, uhas hořící auto s mechanikem Mirkem, zastav potopu hasákem, odevzdej lahváče do automatu a sežeň v Globusu pro Kajdu nepoškozenou whisky se sklenicí pod stromeček!
+                  Procházíš 10 promyšlenými úrovněmi se špetkou logiky: najdi lopatu a zachraň Betynku, vezmi od pana Nováka klíč od kůlny, zajdi za Janou a Lukášem pro potravinovou pomoc, vyřiď e-recept na léčebné konopí k inhalaci u profi lékárnic v Lékárně U Hradeb, uhas hořící auto s mechanikem Mirkem, zastav potopu hasákem, odevzdej lahváče do automatu a sežeň v Globusu pro Kajdu nepoškozenou whisky se sklenicí pod stromeček!
                 </p>
               </div>
 
@@ -278,6 +278,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 <p>
                   Hra obsahuje pohodlný dotykový ovladač a velká tlačítka "AKCE" a "HAF!". Stačí také klepnout kamkoliv na herní plochu a postava tam dojde.
                 </p>
+              </div>
+
+              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-200">
+                <strong>🔒 Bezpečná hra bez sledování:</strong> Hra běží 100% lokálně v prohlížeči (i v prohlížeči Facebooku), neobsahuje žádné reklamy, nesbírá osobní údaje a postup ukládá pouze do paměti tvého zařízení.
               </div>
 
               <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-200">

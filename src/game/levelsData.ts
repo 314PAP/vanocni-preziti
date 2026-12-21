@@ -81,7 +81,7 @@ export const GAME_LEVELS: LevelDefinition[] = [
     subtitle: 'Zapiš se u Jany, posbírej dobroty a nech si balíček zkontrolovat Lukášem',
     theme: 'Potravinová pomoc',
     description:
-      'V komunitním centru dnes rozdávají sváteční potravinovou pomoc Jana a Lukáš. Nejprve se nahlas u Jany pro výdejní lístek, pak posbírej vánočku, bramborový salát i klobásku pro Betynku a nakonec vše zabal u Lukáše!',
+      'V komunitním centru dnes rozdávají sváteční potravinovou pomoc Jana a Lukáš. Nejprve se nahlas u Jany pro výdejní lístek, pak posbírej vánočku, bramborový salát i čerstvé maso pro Betynku a nakonec vše zabal u Lukáše!',
     goalDescription: 'Zapiš se u Jany, seber 3 dobroty a zabal tašku u Lukáše',
     targetCount: 5, // 1 Jana + 3 food items + 1 Lukas
     bgType: 'food_bank',
@@ -122,8 +122,8 @@ export const GAME_LEVELS: LevelDefinition[] = [
         x: 590,
         y: 345,
         radius: 22,
-        label: 'Vánoční klobáska pro Betynku',
-        customData: { item: 'sausage' },
+        label: 'Vánoční maso pro Betynku',
+        customData: { item: 'meat' },
       },
       {
         id: 'npc_lukas',
@@ -143,16 +143,16 @@ export const GAME_LEVELS: LevelDefinition[] = [
       'Krok 2: Posbírej všechny 3 dobroty a dojdi k Lukášovi vpravo balíček zpečetit!',
     ],
     victoryMessage:
-      'Jana a Lukáš ti předali pořádnou štědrovečerní tašku! Betynka už nespouští oči z voňavé klobásky.',
+      'Jana a Lukáš ti předali pořádnou štědrovečerní tašku! Betynka už nespouští oči ze šťavnatého masa.',
   },
   {
     id: 4,
-    title: '4. Úroveň: Lékárna U Hradeb & Konopí na e-recept',
-    subtitle: 'Profi lékárnice Klára a Petra vydávají léčebné konopí na předpis',
-    theme: 'Konopí v lékárně',
+    title: '4. Úroveň: Lékárna U Hradeb & Konopí k inhalaci',
+    subtitle: 'Profi lékárnice Klára a Petra vydávají léčebné konopí k inhalaci na e-recept',
+    theme: 'Konopí k inhalaci v lékárně',
     description:
-      'Vítej v Lékárně U Hradeb! Dědeček potřebuje lékařské konopí na bolavé klouby. Nejdříve nech e-recept ověřit u profi lékárnice Kláry, pak s ní a lékárnicí Petrou odemkni trezorovou dávku a vyzvedni dózu u okénka!',
-    goalDescription: 'Ověř e-recept u Kláry, připrav dávku s Petrou a vyzvedni konopí',
+      'Vítej v Lékárně U Hradeb! Dědeček dostal od lékaře e-recept na léčebné konopí k inhalaci proti bolesti. Nejdříve nech e-recept ověřit u profi lékárnice Kláry, pak s lékárnicí Petrou připrav dávku z trezoru a vyzvedni dózu u okénka!',
+    goalDescription: 'Ověř e-recept u Kláry, připrav dávku s Petrou a vyzvedni konopí k inhalaci',
     targetCount: 3, // 1 Klara + 1 Petra + 1 jar
     bgType: 'pharmacy',
     flavorImage: './src/assets/images/christmas_city_title_1797853277096.jpg',
@@ -174,7 +174,7 @@ export const GAME_LEVELS: LevelDefinition[] = [
         x: 390,
         y: 226,
         radius: 26,
-        label: 'Profi lékárnice Petra (Připravit dávku z trezoru)',
+        label: 'Profi lékárnice Petra (Odvážit konopí k inhalaci)',
         customData: { role: 'pharmacist', name: 'Petra (Lékárnice)' },
       },
       {
@@ -183,7 +183,7 @@ export const GAME_LEVELS: LevelDefinition[] = [
         x: 545,
         y: 230,
         radius: 28,
-        label: 'Výdejní okénko: Léčebné konopí 100g',
+        label: 'Výdejní okénko: Konopí k inhalaci (e-recept)',
       },
       { id: 'bottle_7', type: 'bottle', x: 270, y: 440, radius: 14, label: 'Lahváč před vchodem do Lékárny U Hradeb (3 Kč)' },
       { id: 'bottle_8', type: 'bottle', x: 430, y: 450, radius: 14, label: 'Další lahváč v závěji (3 Kč)' },
@@ -191,10 +191,10 @@ export const GAME_LEVELS: LevelDefinition[] = [
     dialogueIntro: [
       'V Lékárně U Hradeb mají profi lékárnice Klára a Petra vše vzorně srovnané.',
       'Krok 1: Ukaž SMS s e-receptem lékárnici Kláře u levého pultu.',
-      'Krok 2: Lékárnice Petra odváží přesnou dávku a u okénka vpravo si převezmeš dózu!',
+      'Krok 2: Lékárnice Petra odváží konopí k inhalaci a u okénka vpravo si převezmeš dózu!',
     ],
     victoryMessage:
-      'Léčebné konopí z Lékárny U Hradeb je bezpečně v kapse! Profi lékárnice Klára a Petra popřály dědovi klidné svátky bez bolesti.',
+      'Léčebné konopí k inhalaci z Lékárny U Hradeb je bezpečně v kapse! Profi lékárnice Klára a Petra popřály dědovi klidné svátky bez bolesti.',
   },
   {
     id: 5,
@@ -393,7 +393,7 @@ export const GAME_LEVELS: LevelDefinition[] = [
     subtitle: 'Nachystej všechny 4 dárky a dobroty a teprve pak rozsviť stromeček!',
     theme: 'Dárky a Štědrý večer',
     description:
-      'Všichni přátelé jsou v bezpečí a doma praská oheň v krbu. Nejdřív nachystej pod větve všechny 4 věci (konopí z Lékárny U Hradeb, Kajdovu whisky se sklenicí, klobásku i dobroty od Jany a Lukáše) – a jako zlatý hřeb rozsviť vánoční stromeček!',
+      'Všichni přátelé jsou v bezpečí a doma praská oheň v krbu. Nejdřív nachystej pod větve všechny 4 věci (konopí k inhalaci z Lékárny U Hradeb, Kajdovu whisky se sklenicí, šťavnaté maso pro Betynku i dobroty od Jany a Lukáše) – a jako zlatý hřeb rozsviť vánoční stromeček!',
     goalDescription: 'Připrav všechny 4 dárky pod větve a nakonec rozsviť stromeček',
     targetCount: 5, // 4 gifts + 1 tree at the end
     bgType: 'cozy_room',
@@ -401,9 +401,9 @@ export const GAME_LEVELS: LevelDefinition[] = [
     initialPlayerPos: { x: 115, y: 315 },
     initialDogPos: { x: 155, y: 350 },
     entities: [
-      { id: 'gift_wrap_1', type: 'gift', x: 245, y: 205, radius: 24, label: 'Zabalit konopí z Lékárny U Hradeb pro dědu' },
+      { id: 'gift_wrap_1', type: 'gift', x: 245, y: 205, radius: 24, label: 'Zabalit konopí k inhalaci z Lékárny U Hradeb' },
       { id: 'gift_wrap_2', type: 'gift', x: 380, y: 355, radius: 24, label: 'Položit Kajdovi whisky se sklenicí pod stromeček' },
-      { id: 'gift_wrap_3', type: 'gift', x: 235, y: 410, radius: 24, label: 'Naservírovat Betynce sváteční klobásu' },
+      { id: 'gift_wrap_3', type: 'gift', x: 235, y: 410, radius: 24, label: 'Naservírovat Betynce sváteční maso' },
       { id: 'gift_wrap_4', type: 'gift', x: 395, y: 215, radius: 24, label: 'Rozložit vánočku a salát od Jany a Lukáše' },
       { id: 'xmas_tree', type: 'tree', x: 545, y: 245, radius: 36, label: 'Vánoční stromeček (Rozsvítit jako poslední!)' },
       {
@@ -448,7 +448,7 @@ export const GAME_LEVELS: LevelDefinition[] = [
     subtitle: 'Dosáhl jsi 10. levelu! Otevři všechny dárky a oslavuj!',
     theme: 'Štědrý večer - Grand Finale',
     description:
-      'DOKÁZAL JSI TO! Zachránil jsi jezevčici Betynku ze sněhové kalamity, pomohl panu Novákovi se Škodovkou, převzal dobroty od Jany a Lukáše, vyzvedl konopí v Lékárně U Hradeb od profi lékárnic Kláry a Petry, uhasil auto s mechanikem Mirkem, zastavil potopu hasákem, odevzdal lahváče do automatu a sehnal pro Kajdu nepoškozenou whisky se sklenicí z Globusu!',
+      'DOKÁZAL JSI TO! Zachránil jsi jezevčici Betynku ze sněhové kalamity, pomohl panu Novákovi se Škodovkou, převzal dobroty od Jany a Lukáše, vyzvedl konopí k inhalaci v Lékárně U Hradeb od profi lékárnic Kláry a Petry, uhasil auto s mechanikem Mirkem, zastavil potopu hasákem, odevzdal lahváče do automatu a sehnal pro Kajdu nepoškozenou whisky se sklenicí z Globusu!',
     goalDescription: 'Otevírej dárky pod stromečkem a užij si vánoční oslavu!',
     targetCount: 1,
     bgType: 'grand_xmas',

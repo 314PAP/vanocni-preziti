@@ -59,7 +59,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   }, [onMoveChange]);
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-1.5 flex items-center justify-between gap-4 select-none touch-none shrink-0">
+    <div className="w-full max-w-5xl mx-auto px-4 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-4 select-none touch-none shrink-0">
       {/* Left: Directional D-Pad */}
       <div className="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center rounded-full bg-slate-900/50 backdrop-blur-md border border-slate-700/60 shadow-inner">
         {/* Up */}

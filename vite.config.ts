@@ -12,12 +12,18 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       // Copies src/assets into the active build output (dist/ or docs/) so
-      // relative URLs like "./src/assets/images/..." resolve on GitHub Pages too.
+      // relative URLs like "./src/assets/images/..." resolve on GitHub Pages too,
+      // and injects a strict static Content-Security-Policy in production HTML.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         configResolved(config) {
           outDir = config.build.outDir || 'dist';
+        },
+        transformIndexHtml(html) {
+          const cspTag =
+            '    <meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; font-src \'self\' data:; connect-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\';" />';
+          return html.replace('<meta name="referrer"', `${cspTag}\n    <meta name="referrer"`);
         },
         closeBundle(error?: Error): void {
           if (error) {

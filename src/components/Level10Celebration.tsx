@@ -74,13 +74,33 @@ export const Level10Celebration: React.FC<Level10CelebrationProps> = ({
     setOpenedGiftIds(new Set(LEVEL_10_GIFTS.map((g) => g.id)));
   };
 
-  const handleCopyShare = () => {
+  const handleCopyShare = async () => {
     sounds.playClick();
-    const text = `🏆 Zvládl jsem všech 10 úrovní Vánočního Přežití! Zachránil jsem Betynku, zastavil se u Jany a Lukáše, v Lékárně U Hradeb i u mechanika Mirka a sehnal pro Kajdu whisky v Globusu. Hra od DEV:PIPAP!`;
-    navigator.clipboard?.writeText(text).then(() => {
+    const shareText = `🏆 Zvládl jsem všech 10 úrovní Vánočního Přežití! Zachránil jsem Betynku, zastavil se u Jany a Lukáše, v Lékárně U Hradeb i u mechanika Mirka a sehnal pro Kajdu whisky v Globusu. Hra od DEV:PIPAP!`;
+    const shareUrl = 'https://314pap.github.io/vanocni-preziti/';
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'Vánoční Přežití: Cesta k 10. levelu | DEV:PIPAP',
+          text: shareText,
+          url: shareUrl,
+        });
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2500);
+        return;
+      } catch {
+        // User cancelled share sheet or in-app browser blocked it — fall through to clipboard
+      }
+    }
+
+    try {
+      await navigator.clipboard?.writeText(`${shareText} ${shareUrl}`);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2500);
-    });
+    } catch {
+      // Clipboard unavailable in restricted webviews
+    }
   };
 
   return (
@@ -109,7 +129,7 @@ export const Level10Celebration: React.FC<Level10CelebrationProps> = ({
         </h1>
 
         <p className="text-sm sm:text-base text-slate-300 max-w-2xl font-light mb-6">
-          Kalamita odklizena, Betynka vrní spokojeností, pan Novák jezdí, Jana a Lukáš nabalili dobroty, Lékárna U Hradeb vydala konopí, požár uhašen, potopa opadla a Kajda už cinká speciální sklenicí z Globusu pod stromečkem!
+          Kalamita odklizena, Betynka vrní spokojeností nad miskou masa, pan Novák jezdí, Jana a Lukáš nabalili dobroty, Lékárna U Hradeb vydala konopí k inhalaci, požár uhašen, potopa opadla a Kajda už cinká speciální sklenicí z Globusu pod stromečkem!
         </p>
 
         {/* Big Interactive Gift Avalanche Section */}
@@ -215,7 +235,7 @@ export const Level10Celebration: React.FC<Level10CelebrationProps> = ({
           </h3>
 
           <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto mb-6 leading-relaxed">
-            Tímto se potvrzuje, že hrdý hráč úspěšně pokořil všech <strong>10 úrovní</strong>, zachránil hnědou jezevčici Betynku, pomohl panu Novákovi s baterií, převzal balíček od Jany a Lukáše, vyzvedl konopí v Lékárně U Hradeb, odvrátil výbuch auta s mechanikem Mirkem, zastavil potopu, nasbíral <strong>{inventory.bottlesCollected} lahváčů</strong> v hodnotě <strong>{inventory.moneyKz} Kč</strong> a ukořistil pro Kajdu legendární Whisky se sklenicí v Globusu!
+            Tímto se potvrzuje, že hrdý hráč úspěšně pokořil všech <strong>10 úrovní</strong>, zachránil hnědou jezevčici Betynku, pomohl panu Novákovi s baterií, převzal balíček od Jany a Lukáše, vyzvedl konopí k inhalaci v Lékárně U Hradeb, odvrátil výbuch auta s mechanikem Mirkem, zastavil potopu, nasbíral <strong>{inventory.bottlesCollected} lahváčů</strong> v hodnotě <strong>{inventory.moneyKz} Kč</strong> a ukořistil pro Kajdu legendární Whisky se sklenicí v Globusu!
           </p>
 
           {/* Dev Signature Block */}

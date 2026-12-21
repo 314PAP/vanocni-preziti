@@ -132,4 +132,8 @@ test('LEVEL_10_GIFTS contains abundant diverse Christmas rewards', () => {
   assert.ok(whiskyGift);
   assert.ok(whiskyGift.name.includes('Whisky'));
   assert.ok(whiskyGift.name.includes('Kajdu'));
+  const dogGift = LEVEL_10_GIFTS.find(g => g.id === 'gift_dog_bone');
+  assert.ok(dogGift && dogGift.name.includes('Maso') && dogGift.icon === '🥩');
+  const pharmGift = LEVEL_10_GIFTS.find(g => g.id === 'gift_cannabis_drops');
+  assert.ok(pharmGift && pharmGift.name.includes('Inhalaci'));
 });
