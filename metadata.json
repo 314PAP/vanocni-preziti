@@ -1,0 +1,6 @@
+{
+  "name": "Vánoční Přežití: Cesta k 10. levelu",
+  "description": "Zábavná vánoční dobrodružná hra s jezevčíkem, sběrem lahváčů, hořícím autem a honem na whisky v Globusu. DEV:PIPAP",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
