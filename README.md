@@ -38,17 +38,26 @@ Zábavná česká vánoční 2D hra o 10 úrovních se špetkou logiky, spoustou
 - Tlačítko **AKCE** (nebo klepnutí na žlutý štítek u objektu) pro interakci a sběr
 - Tlačítko **Haf!** pro čenichání Betynky
 
-## Automatické nasazení na GitHub Pages a lokální vývoj
+## Nasazení na GitHub Pages a lokální vývoj
 
-Repozitář obsahuje workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), které při každém `commit` a `push` do větve `main` aplikaci automaticky sestaví (`npm run build`) a nasadí na GitHub Pages.
-
-1. V repozitáři na GitHubu otevři **Settings → Pages → Build and deployment → Source** a vyber **GitHub Actions** (jednorázové nastavení).
-2. Při každém dalším `git commit` a `git push` do `main` se nová verze během chvíle sama nasadí na `https://314pap.github.io/vanocni-preziti/`.
+GitHub Pages publikuje statický obsah z větve `main`, složky `/docs`. Pro sestavení použij Node.js 20.19+ nebo 22.12+. Po změně hry nejprve vytvoř nový build a zahrň aktualizované soubory `docs/` do commitu:
 
 ```bash
-npm install
+npm ci
+npm run build:pages
+git add docs
+git commit -m "Build GitHub Pages site"
+git push origin main
+```
+
+GitHub Pages pak změnu automaticky zveřejní na **[https://314pap.github.io/vanocni-preziti/](https://314pap.github.io/vanocni-preziti/)**. Zdroj publikování nastav v **Settings → Pages → Build and deployment → Deploy from a branch → `main` → `/docs`**.
+
+Lokální vývoj:
+
+```bash
+npm ci
 npm run dev          # Lokální vývojový server na portu 3000
 npm run lint         # Kontrola TypeScript typů
-npm run build        # Produkční statický build do dist/ (používá GitHub Actions)
+npm run build        # Produkční statický build do dist/
 npm run build:pages  # Statický build do docs/ (včetně .nojekyll)
 ```
